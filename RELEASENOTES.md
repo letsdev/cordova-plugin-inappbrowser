@@ -20,9 +20,14 @@
 -->
 # Release Notes
 
+### 5.0.3 (letsdev fork)
+* fix(ios): the browser view has an opaque background in the toolbar color (white by default) instead of a transparent one. With the Liquid Glass design (iOS 26+) a `UIToolbar` no longer paints its own background, so the app behind the browser showed through the toolbar, the status bar area and the location bar strip
+* fix(ios): on iOS 26+ the toolbar uses the default (light) bar style when its background is light, so the glass buttons are readable; the dark style drew grey capsules with pale labels
+
 ### 5.0.2 (letsdev fork)
 * fix(ios): compile with cordova-ios 8, which no longer provides a precompiled prefix header (`CDVInAppBrowserOptions.h` imports Foundation itself)
 * fix(ios): attach the temporary window of `_blank` browsers to a `UIWindowScene`, so the browser is shown in apps using the UIScene lifecycle (cordova-ios 8, mandatory with the iOS 27 SDK); ported from upstream [GH-1067](https://github.com/apache/cordova-plugin-inappbrowser/pull/1067) and [GH-1131](https://github.com/apache/cordova-plugin-inappbrowser/pull/1131)
+* fix(ios): read the status bar height from the window scene; `-[UIApplication statusBarFrame]` is zero under the UIScene lifecycle, which put a toolbar with `toolbarposition=top` underneath the status bar
 
 ### 5.0.0 (Feb 10, 2021)
 * [GH-828](https://github.com/apache/cordova-plugin-inappbrowser/pull/828) feat(ios): add `InAppBrowser`StatusBarStyle 'darkcontent' configuration option

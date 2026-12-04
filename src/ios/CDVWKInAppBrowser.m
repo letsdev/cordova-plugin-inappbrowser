@@ -882,6 +882,18 @@ BOOL isExiting = FALSE;
       self.toolbar.translucent = NO;
     }
 
+    // Background of the whole browser view: the toolbar color, white by default (see the end of this method).
+    UIColor* viewBackgroundColor = _browserOptions.toolbarcolor != nil ? [self colorFromHexString:_browserOptions.toolbarcolor] : [UIColor whiteColor];
+    if (@available(iOS 26.0, *)) {
+        // Liquid Glass: the bar style decides how the buttons are drawn. The dark style above gives grey
+        // capsules with light labels, which are unreadable on a light background, so follow its brightness.
+        CGFloat red = 0.0, green = 0.0, blue = 0.0, alpha = 0.0;
+        if ([viewBackgroundColor getRed:&red green:&green blue:&blue alpha:&alpha] &&
+            (0.299 * red + 0.587 * green + 0.114 * blue) > 0.5) {
+            self.toolbar.barStyle = UIBarStyleDefault;
+        }
+    }
+
     CGFloat labelInset = 5.0;
     float locationBarY = toolbarIsAtBottom ? self.view.bounds.size.height - FOOTER_HEIGHT : self.view.bounds.size.height - LOCATIONBAR_HEIGHT;
 
@@ -943,7 +955,11 @@ BOOL isExiting = FALSE;
         [self.toolbar setItems:@[self.closeButton, flexibleSpaceButton, self.backButton, fixedSpaceButton, self.forwardButton]];
     }
 
-    self.view.backgroundColor = [UIColor clearColor];
+    // Opaque background in the toolbar color (white by default). The view used to be transparent, which
+    // relied on the toolbar painting its own background; with the Liquid Glass design (iOS 26+) a UIToolbar
+    // no longer does, so the app behind the browser showed through the toolbar, the status bar area and
+    // the location bar strip.
+    self.view.backgroundColor = viewBackgroundColor;
     [self.view addSubview:self.toolbar];
     [self.view addSubview:self.addressLabel];
     [self.view addSubview:self.spinner];
