@@ -302,11 +302,35 @@ static CDVWKInAppBrowser* instance = nil;
             float osVersion = [[[UIDevice currentDevice] systemVersion] floatValue];
             __strong __typeof(weakSelf) strongSelf = weakSelf;
             if (!strongSelf->tmpWindow) {
-                CGRect frame = [[UIScreen mainScreen] bounds];
-                if(initHidden && osVersion < 11){
-                   frame.origin.x = -10000;
+                // UIScene lifecycle (mandatory when built with the iOS 27 SDK, used by cordova-ios >= 8):
+                // a window that is not attached to a UIWindowScene is never displayed.
+                // Ported from apache/cordova-plugin-inappbrowser #1067 and #1131.
+                if (@available(iOS 13.0, *)) {
+                    UIWindowScene *windowScene = strongSelf.viewController.view.window.windowScene;
+                    // The main Cordova window's scene is not always available at this point;
+                    // fall back to the foreground-active scene.
+                    if (!windowScene) {
+                        for (UIScene *connectedScene in [UIApplication sharedApplication].connectedScenes) {
+                            if (connectedScene.activationState == UISceneActivationStateForegroundActive &&
+                                [connectedScene isKindOfClass:[UIWindowScene class]]) {
+                                windowScene = (UIWindowScene *)connectedScene;
+                                break;
+                            }
+                        }
+                    }
+                    if (windowScene) {
+                        strongSelf->tmpWindow = [[UIWindow alloc] initWithWindowScene:windowScene];
+                    }
                 }
-                strongSelf->tmpWindow = [[UIWindow alloc] initWithFrame:frame];
+
+                // Only reached before iOS 13 or when no window scene exists at all.
+                if (!strongSelf->tmpWindow) {
+                    CGRect frame = [[UIScreen mainScreen] bounds];
+                    if(initHidden && osVersion < 11){
+                       frame.origin.x = -10000;
+                    }
+                    strongSelf->tmpWindow = [[UIWindow alloc] initWithFrame:frame];
+                }
             }
             UIViewController *tmpController = [[UIViewController alloc] init];
             [strongSelf->tmpWindow setRootViewController:tmpController];
@@ -1149,6 +1173,25 @@ BOOL isExiting = FALSE;
 // change that value.
 //
 - (float) getStatusBarOffset {
+    // UIScene lifecycle (cordova-ios >= 8): -[UIApplication statusBarFrame] returns CGRectZero there,
+    // which would put the toolbar underneath the status bar. Ask the window scene instead.
+    if (@available(iOS 13.0, *)) {
+        UIWindowScene *windowScene = self.view.window.windowScene;
+        if (!windowScene) {
+            // not attached to a window yet (viewWillAppear): use the foreground-active scene
+            for (UIScene *connectedScene in [UIApplication sharedApplication].connectedScenes) {
+                if (connectedScene.activationState == UISceneActivationStateForegroundActive &&
+                    [connectedScene isKindOfClass:[UIWindowScene class]]) {
+                    windowScene = (UIWindowScene *)connectedScene;
+                    break;
+                }
+            }
+        }
+        if (windowScene.statusBarManager) {
+            return (float) windowScene.statusBarManager.statusBarFrame.size.height;
+        }
+    }
+
     return (float) IsAtLeastiOSVersion(@"7.0") ? [[UIApplication sharedApplication] statusBarFrame].size.height : 0.0;
 }
 

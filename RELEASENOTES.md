@@ -20,6 +20,10 @@
 -->
 # Release Notes
 
+### 5.0.2 (letsdev fork)
+* fix(ios): compile with cordova-ios 8, which no longer provides a precompiled prefix header (`CDVInAppBrowserOptions.h` imports Foundation itself)
+* fix(ios): attach the temporary window of `_blank` browsers to a `UIWindowScene`, so the browser is shown in apps using the UIScene lifecycle (cordova-ios 8, mandatory with the iOS 27 SDK); ported from upstream [GH-1067](https://github.com/apache/cordova-plugin-inappbrowser/pull/1067) and [GH-1131](https://github.com/apache/cordova-plugin-inappbrowser/pull/1131)
+
 ### 5.0.0 (Feb 10, 2021)
 * [GH-828](https://github.com/apache/cordova-plugin-inappbrowser/pull/828) feat(ios): add `InAppBrowser`StatusBarStyle 'darkcontent' configuration option
 * [GH-823](https://github.com/apache/cordova-plugin-inappbrowser/pull/823) chore: bump engines requirements

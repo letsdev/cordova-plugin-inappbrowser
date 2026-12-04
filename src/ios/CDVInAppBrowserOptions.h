@@ -17,6 +17,8 @@
  under the License.
  */
 
+// cordova-ios 8 no longer provides a precompiled prefix header, so Foundation must be imported explicitly.
+#import <Foundation/Foundation.h>
 
 @interface CDVInAppBrowserOptions : NSObject {}
 
